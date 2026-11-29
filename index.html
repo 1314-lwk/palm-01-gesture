@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>义体适配 · 手掌链路</title>
+    <script type="module" crossorigin src="./assets/index-3M6GZQz7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D8mRQ62q.css">
+  </head>
+  <body>
+    <div id="app" class="app">
+      <canvas id="stage3d" class="stage"></canvas>
+      <!-- WebGL 不可用时的 2D 骨架兜底（PINCH-02 §10） -->
+      <canvas id="skeleton2d" class="stage" hidden></canvas>
+      <!-- 沙盒玩法层（独立 2D 画布，与 WebGL 解耦） -->
+      <canvas id="playLayer" class="stage play-layer" hidden></canvas>
+      <canvas id="danmaku" class="stage"></canvas>
+      <div id="scanlines" class="scanlines"></div>
+      <div id="vignette" class="vignette"></div>
+      <div id="flash" class="flash"></div>
+
+      <!-- 画中画：仅手部，前置摄像头镜像 -->
+      <div id="pip" class="pip">
+        <canvas id="pipCanvas" width="110" height="146"></canvas>
+        <div id="pipStatus" class="pip-status"><i class="dot"></i><span id="pipText">把手举起来</span></div>
+        <button id="pipCollapse" class="pip-collapse" aria-label="收起画中画"></button>
+      </div>
+
+      <!-- 引导层 -->
+      <div id="guide" class="guide">
+        <div class="silhouette" aria-hidden="true">
+          <svg viewBox="0 0 120 150" width="120" height="150">
+            <path
+              d="M32 138c-8-16-10-34-6-52 3-13 4-24 4-34 0-6 8-7 9-1l3 18 2-46c0-6 8-6 9 0l2 44 2-52c0-6 9-6 9 0l2 52 3-44c0-6 8-5 8 1l1 45 6-30c1-6 9-4 8 2l-5 44c-2 20-8 38-18 53z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <circle cx="60" cy="66" r="52" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="3 7" opacity="0.5" />
+          </svg>
+        </div>
+        <p class="guide-title">把手举到镜头前</p>
+        <p class="guide-sub">张开手掌，别动</p>
+        <button id="guideBtn" class="guide-btn" hidden>也可以点这里</button>
+      </div>
+
+      <div id="toast" class="toast"></div>
+
+      <!-- 报告卡 -->
+      <div id="report" class="report" hidden>
+        <div class="report-card">
+          <div class="report-head">
+            <span class="report-tag">义体适配报告</span>
+            <span id="reportRun" class="report-run"></span>
+          </div>
+          <div class="report-rate">
+            <span id="reportRate" class="rate-num">00</span><span class="rate-unit">%</span>
+          </div>
+          <div id="reportTags" class="report-tags"></div>
+          <div class="report-para">
+            <span class="p-label">观察</span>
+            <p id="reportObs" class="report-line"></p>
+          </div>
+          <div class="report-para">
+            <span class="p-label">推论</span>
+            <p id="reportInf" class="report-line"></p>
+          </div>
+          <div class="report-para">
+            <span class="p-label">祝福</span>
+            <p id="reportBless" class="report-line"></p>
+          </div>
+          <ul id="reportData" class="report-data"></ul>
+          <p id="reportFoot" class="report-foot"></p>
+          <div class="report-actions">
+            <button id="reportReroll" class="report-again">换一份</button>
+            <button id="reportSave" class="report-again">保存卡片</button>
+            <button id="reportAgain" class="report-again">再测一次</button>
+            <button id="reportSandbox" class="report-again">进沙盒</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 沙盒顶部条：玩法名 + 换一个 + 退出 -->
+      <div id="sandboxBar" class="sandbox-bar" hidden>
+        <span id="sandboxTitle" class="sandbox-title">沙盒</span>
+        <span class="sandbox-hint">挥手退出</span>
+        <button id="sandboxSwitch" class="chip">换一个</button>
+        <button id="sandboxExit" class="chip">退出</button>
+      </div>
+
+      <!-- 退出态 -->
+      <div id="exit" class="exit" hidden>
+        <p class="exit-t">链路已断开</p>
+        <p class="exit-s">你已经退出了这次适配</p>
+        <button id="exitBtn" class="guide-btn">重新接入</button>
+      </div>
+
+      <!-- 右上角控制 -->
+      <div class="chrome">
+        <button id="btnFx" class="chip" aria-pressed="false">减弱特效</button>
+        <button id="btnCam" class="chip" aria-pressed="false">关摄像头</button>
+        <button id="btnMute" class="chip" aria-pressed="false">静音</button>
+      </div>
+
+      <div id="debug" class="debug" hidden></div>
+      <div id="debugHot" class="debug-hot" aria-hidden="true"></div>
+    </div>
+  </body>
+</html>
